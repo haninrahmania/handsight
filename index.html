@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HandSight — draw in the air</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="src/css/style.css" />
+</head>
+<body>
+  <div class="stage">
+    <!-- Webcam feed + drawing canvas are stacked here -->
+    <video id="video" playsinline autoplay muted></video>
+    <canvas id="trail"></canvas>       <!-- persistent drawing (your strokes) -->
+    <canvas id="overlay"></canvas>     <!-- transient cursor / hand feedback -->
+
+    <!-- Boot / permission state -->
+    <div id="boot" class="boot">
+      <div class="boot-inner">
+        <div class="mark">✦</div>
+        <h1>HandSight</h1>
+        <p class="tagline">Pinch your fingers to draw in the air.</p>
+        <button id="startBtn" class="start">Turn on camera</button>
+        <p class="fineprint">Everything runs on your device. Nothing leaves your machine.</p>
+      </div>
+    </div>
+
+    <!-- Live HUD -->
+    <div id="hud" class="hud hidden">
+      <div class="hud-left">
+        <span class="dot" id="statusDot"></span>
+        <span id="statusText">looking for your hand</span>
+      </div>
+      <div class="hud-right">
+        <span class="hint" id="gestureHint">pinch to draw</span>
+        <span class="fps" id="fps">–</span>
+      </div>
+    </div>
+
+    <!-- Toolbar -->
+    <div id="toolbar" class="toolbar hidden">
+      <button data-action="clear" class="tool" title="Clear drawing">clear</button>
+      <div class="swatches" id="swatches"></div>
+    </div>
+  </div>
+
+  <!-- MediaPipe Tasks Vision (hand landmarker) loaded as an ES module from CDN -->
+  <script type="module" src="src/js/main.js"></script>
+</body>
+</html>

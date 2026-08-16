@@ -1,0 +1,151 @@
+/*
+  HandSight — visual identity
+  Concept: the screen is a "lens." The webcam feed is the world; the UI is
+  instrument-panel chrome floating over it. One bold element: the glowing
+  ink you draw in the air. Everything else stays quiet and technical.
+
+  Palette (named):
+    --void      #0a0b0f  near-black backdrop behind the lens
+    --panel     rgba(12,14,20,.72) smoked-glass chrome
+    --ink-hi    #7cf5d8  phosphor mint — the signature glow (draw color default)
+    --ink-warn  #ff5c7a  alert/rose — status when no hand
+    --line      rgba(255,255,255,.14) hairline chrome edges
+    --text      #e8ecf2  cool white
+    --text-dim  #7c8598  muted slate
+*/
+
+:root {
+  --void: #0a0b0f;
+  --panel: rgba(12, 14, 20, 0.72);
+  --ink-hi: #7cf5d8;
+  --ink-warn: #ff5c7a;
+  --line: rgba(255, 255, 255, 0.14);
+  --text: #e8ecf2;
+  --text-dim: #7c8598;
+  --display: "Space Grotesk", system-ui, sans-serif;
+  --mono: "DM Mono", ui-monospace, monospace;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+html, body {
+  height: 100%;
+  background: var(--void);
+  color: var(--text);
+  font-family: var(--display);
+  overflow: hidden;
+}
+
+.stage {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: radial-gradient(120% 120% at 50% 0%, #12151d 0%, var(--void) 70%);
+}
+
+/* --- Webcam + canvases share one coordinate box, mirrored --- */
+#video, #trail, #overlay {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transform: scaleX(-1); /* mirror so moving right on screen = moving right IRL */
+}
+#video { z-index: 1; filter: saturate(0.9) contrast(1.02); }
+#trail { z-index: 2; }
+#overlay { z-index: 3; }
+
+/* --- Boot screen --- */
+.boot {
+  position: absolute;
+  inset: 0;
+  z-index: 10;
+  display: grid;
+  place-items: center;
+  background: radial-gradient(120% 120% at 50% 30%, #14181f 0%, #08090c 80%);
+}
+.boot.hidden { display: none; }
+.boot-inner { text-align: center; max-width: 30rem; padding: 2rem; }
+.mark {
+  font-size: 2rem;
+  color: var(--ink-hi);
+  filter: drop-shadow(0 0 12px var(--ink-hi));
+  margin-bottom: 1.2rem;
+}
+.boot h1 {
+  font-size: clamp(2.6rem, 7vw, 4.4rem);
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 1;
+}
+.tagline { color: var(--text-dim); margin: 1rem 0 2rem; font-size: 1.05rem; }
+.start {
+  font-family: var(--display);
+  font-weight: 500;
+  font-size: 1rem;
+  color: var(--void);
+  background: var(--ink-hi);
+  border: none;
+  padding: 0.85rem 1.8rem;
+  border-radius: 2rem;
+  cursor: pointer;
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+  box-shadow: 0 0 0 0 rgba(124, 245, 216, 0.5);
+}
+.start:hover { transform: translateY(-2px); box-shadow: 0 8px 30px -6px rgba(124, 245, 216, 0.55); }
+.start:focus-visible { outline: 2px solid var(--text); outline-offset: 3px; }
+.fineprint { margin-top: 1.6rem; color: var(--text-dim); font-size: 0.8rem; font-family: var(--mono); }
+
+/* --- HUD --- */
+.hud {
+  position: absolute;
+  top: 1rem; left: 1rem; right: 1rem;
+  z-index: 12;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-family: var(--mono);
+  font-size: 0.8rem;
+  pointer-events: none;
+}
+.hud.hidden { display: none; }
+.hud-left, .hud-right { display: flex; align-items: center; gap: 0.6rem;
+  background: var(--panel); backdrop-filter: blur(12px);
+  border: 1px solid var(--line); border-radius: 0.6rem; padding: 0.5rem 0.8rem; }
+.dot { width: 8px; height: 8px; border-radius: 50%; background: var(--ink-warn);
+  box-shadow: 0 0 10px var(--ink-warn); transition: background 0.2s, box-shadow 0.2s; }
+.dot.live { background: var(--ink-hi); box-shadow: 0 0 10px var(--ink-hi); }
+.hint { color: var(--text-dim); }
+.fps { color: var(--text-dim); min-width: 3.2ch; text-align: right; }
+
+/* --- Toolbar --- */
+.toolbar {
+  position: absolute;
+  bottom: 1.2rem; left: 50%;
+  transform: translateX(-50%);
+  z-index: 12;
+  display: flex; align-items: center; gap: 1rem;
+  background: var(--panel); backdrop-filter: blur(12px);
+  border: 1px solid var(--line); border-radius: 1rem;
+  padding: 0.7rem 1rem;
+}
+.toolbar.hidden { display: none; }
+.tool {
+  font-family: var(--mono); font-size: 0.8rem; color: var(--text);
+  background: transparent; border: 1px solid var(--line);
+  border-radius: 0.5rem; padding: 0.4rem 0.8rem; cursor: pointer;
+  transition: border-color 0.15s, color 0.15s;
+}
+.tool:hover { border-color: var(--ink-hi); color: var(--ink-hi); }
+.tool:focus-visible { outline: 2px solid var(--ink-hi); outline-offset: 2px; }
+.swatches { display: flex; gap: 0.5rem; }
+.swatch { width: 20px; height: 20px; border-radius: 50%; cursor: pointer;
+  border: 2px solid transparent; transition: transform 0.12s, border-color 0.12s; }
+.swatch:hover { transform: scale(1.15); }
+.swatch.active { border-color: var(--text); }
+
+@media (prefers-reduced-motion: reduce) {
+  .start, .swatch { transition: none; }
+}
