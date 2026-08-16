@@ -117,7 +117,8 @@ html, body {
 .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--ink-warn);
   box-shadow: 0 0 10px var(--ink-warn); transition: background 0.2s, box-shadow 0.2s; }
 .dot.live { background: var(--ink-hi); box-shadow: 0 0 10px var(--ink-hi); }
-.hint { color: var(--text-dim); }
+.hint { color: var(--text-dim); transition: color 0.15s, text-shadow 0.15s; }
+.hint.flash { color: var(--ink-warn); text-shadow: 0 0 10px var(--ink-warn); font-weight: 700; }
 .fps { color: var(--text-dim); min-width: 3.2ch; text-align: right; }
 
 /* --- Toolbar --- */
